@@ -81,4 +81,33 @@ describe('Nasa', () => {
       expect(el.querySelector('.alert-warning')?.textContent).toContain(testo);
     });
   }
+
+  it('la settimana parte 6 giorni prima della data scelta e mostra sette card', async () => {
+    const fixture = TestBed.createComponent(Nasa);
+    const el = fixture.nativeElement as HTMLElement;
+    httpMock.expectOne((r) => r.url === URL).flush(apod('image'));
+
+    fixture.componentInstance.caricaSettimana('2026-03-02');
+    const req = httpMock.expectOne((r) => r.url === URL);
+    expect(req.request.params.get('start_date')).toBe('2026-02-24');
+    expect(req.request.params.get('end_date')).toBe('2026-03-02');
+    const giorni = ['24', '25', '26', '27', '28'].map((g) => `2026-02-${g}`).concat(['2026-03-01', '2026-03-02']);
+    req.flush(giorni.map((date) => ({ ...apod('image'), date })));
+    await fixture.whenStable();
+
+    expect(el.querySelectorAll('.row-cols-md-3 .card').length).toBe(7);
+  });
+
+  it('mostra un avviso se la richiesta della settimana fallisce', async () => {
+    const fixture = TestBed.createComponent(Nasa);
+    const el = fixture.nativeElement as HTMLElement;
+    httpMock.expectOne((r) => r.url === URL).flush(apod('image'));
+
+    fixture.componentInstance.caricaSettimana('2026-03-02');
+    httpMock.expectOne((r) => r.url === URL).flush({}, { status: 429, statusText: 'x' });
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.loadingSettimana()).toBe(false);
+    expect(el.querySelector('.alert-warning')?.textContent).toContain('Troppe richieste');
+  });
 });

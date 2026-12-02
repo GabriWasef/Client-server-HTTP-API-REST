@@ -23,4 +23,13 @@ export class NasaService {
     }
     return this.http.get<Apod>(this.url, { params });
   }
+
+  /** Livello 3: una sola richiesta con start_date ed end_date; l'API risponde con un array. */
+  getSettimana(inizio: string, fine: string): Observable<Apod[]> {
+    const params = new HttpParams()
+      .set('api_key', environment.nasaKey)
+      .set('start_date', inizio)
+      .set('end_date', fine);
+    return this.http.get<Apod[]>(this.url, { params });
+  }
 }

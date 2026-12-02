@@ -8,6 +8,11 @@
   <div class="col-auto">
     <button class="btn btn-primary" (click)="carica(data.value)" [disabled]="loading()">Mostra</button>
   </div>
+  <div class="col-auto">
+    <button class="btn btn-outline-primary" (click)="caricaSettimana(data.value)" [disabled]="loadingSettimana()">
+      Ultimi 7 giorni
+    </button>
+  </div>
 </div>
 
 @if (loading()) {
@@ -34,5 +39,38 @@
       </h2>
       <p class="card-text">{{ foto.explanation }}</p>
     </div>
+  </div>
+}
+
+@if (loadingSettimana()) {
+  <div class="spinner-border text-primary mt-4" role="status"></div>
+}
+
+@if (erroreSettimana(); as msg) {
+  <div class="alert alert-warning mt-4">{{ msg }}</div>
+}
+
+@if (settimana().length > 0) {
+  <h2 class="h4 mt-4">Una settimana di foto</h2>
+  <div class="row row-cols-1 row-cols-md-3 g-3">
+    @for (foto of settimana(); track foto.date) {
+      <div class="col">
+        <div class="card h-100">
+          @if (foto.media_type === 'image') {
+            <img [src]="foto.url" class="card-img-top" [alt]="foto.title">
+          } @else {
+            <div class="card-body">
+              <a [href]="foto.url" target="_blank" rel="noopener">Contenuto non immagine: aprilo in una nuova scheda</a>
+            </div>
+          }
+          <div class="card-body">
+            <h3 class="card-title h6">
+              {{ foto.title }}
+              <span class="badge text-bg-secondary">{{ foto.date }}</span>
+            </h3>
+          </div>
+        </div>
+      </div>
+    }
   </div>
 }

@@ -34,3 +34,16 @@ Perché il limite della `DEMO_KEY` è per **indirizzo IP**, non per utente. A sc
 
 **10. La tua chiave è fuori da GitHub ma visibile nella scheda Network. È un problema? In quali casi sì e come si risolve?**
 Dipende da quanto vale la chiave. Il frontend gira nel browser dell'utente, quindi ogni valore che il codice Angular invia in una richiesta (query string o header) è leggibile da chiunque apra la scheda Network, anche se non è nel repository: il `.gitignore` protegge dal repository, non dal browser. Per una chiave gratuita e con limiti bassi come quella della NASA il danno è modesto (qualcuno può consumare la quota), ed è accettabile. È invece un problema serio quando la chiave è davvero segreta o a pagamento (chiavi di servizi a consumo, token con permessi di scrittura, password di database, chiavi di un LLM): chiunque la copi può spendere a nostre spese o accedere ai dati. La soluzione è non metterla mai nel frontend, ma tenerla in un **backend che fa da intermediario** (per esempio il server Flask): l'app Angular chiama il nostro backend, che aggiunge la chiave (letta da variabili d'ambiente o da un file escluso dai commit) e inoltra la richiesta al servizio esterno; la chiave non viaggia mai fino al browser. Se una chiave è già finita su GitHub o in chiaro va considerata pubblica: va revocata e rigenerata (`git rm --cached` e un nuovo commit non bastano, perché resta nella cronologia).
+
+---
+
+## Prove in autonomia
+
+**Livello 1 — Citazioni.** Pagina `/citazioni` con `QuoteService` (`https://dummyjson.com/quotes/random`), interfaccia `Quote { id; quote; author }`, rotta, link nella navbar, tre signal e card con la citazione e l'autore in corsivo.
+
+**Livello 2 — Cronologia nella pagina Gatti.** Signal `cronologia = signal<CatFact[]>([])` aggiornato in `next` con `update(l => [dati, ...l].slice(0, 5))`, mostrato con `list-group` e `@for (f of cronologia(); track $index)`; un `computed` calcola la lunghezza media dei fatti in cronologia.
+
+**Livello 3 — Una settimana di foto.** `NasaService.getSettimana(inizio, fine): Observable<Apod[]>` usa i parametri `start_date` ed `end_date` e restituisce un array; la data di inizio si calcola sottraendo 6 giorni alla data scelta (in UTC, per evitare problemi di fuso orario). Le sette foto sono mostrate in una griglia di card `row row-cols-1 row-cols-md-3 g-3`.
+
+*Domanda: se invece usassi `forkJoin` di RxJS con sette chiamate a `getApod`, quante richieste consumeresti dal limite della chiave?*
+Sette: `forkJoin` lancia in parallelo sette richieste HTTP distinte (una per giorno) e ognuna conta nel limite orario della chiave. Con `start_date`/`end_date` ne basta **una** sola, quindi si consuma un settimo della quota (e c'è anche un solo round-trip di rete, invece di sette). Con la `DEMO_KEY` condivisa a scuola la differenza è molto pesante, perché si arriva molto prima al `429`.

@@ -34,4 +34,13 @@ describe('NasaService', () => {
     expect(req.request.params.get('date')).toBe('2026-01-01');
     req.flush({});
   });
+
+  it('getSettimana invia start_date ed end_date in un\'unica richiesta', () => {
+    service.getSettimana('2026-01-01', '2026-01-07').subscribe();
+    const req = httpMock.expectOne((r) => r.url === 'https://api.nasa.gov/planetary/apod');
+    expect(req.request.params.get('start_date')).toBe('2026-01-01');
+    expect(req.request.params.get('end_date')).toBe('2026-01-07');
+    expect(req.request.params.get('api_key')).toBe(environment.nasaKey);
+    req.flush([]);
+  });
 });

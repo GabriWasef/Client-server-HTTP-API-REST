@@ -14,6 +14,9 @@ export class Nasa {
   readonly apod = signal<Apod | null>(null);
   readonly loading = signal(false);
   readonly errore = signal<string | null>(null);
+  readonly settimana = signal<Apod[]>([]);
+  readonly loadingSettimana = signal(false);
+  readonly erroreSettimana = signal<string | null>(null);
   readonly oggi = new Date().toISOString().slice(0, 10); // es. "2026-09-30"
 
   constructor() {
@@ -31,6 +34,27 @@ export class Nasa {
       error: (err: HttpErrorResponse) => {
         this.errore.set(this.messaggioErrore(err));
         this.loading.set(false);
+      },
+    });
+  }
+
+  /** Mostra i sette giorni che finiscono con la data scelta (inclusa). */
+  caricaSettimana(fine: string): void {
+    // la data è "AAAA-MM-GG": la leggo in UTC per non avere sorprese con il fuso orario
+    const d = new Date(fine + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() - 6);
+    const inizio = d.toISOString().slice(0, 10);
+
+    this.loadingSettimana.set(true);
+    this.erroreSettimana.set(null);
+    this.nasaService.getSettimana(inizio, fine).subscribe({
+      next: (foto) => {
+        this.settimana.set(foto);
+        this.loadingSettimana.set(false);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.erroreSettimana.set(this.messaggioErrore(err));
+        this.loadingSettimana.set(false);
       },
     });
   }
