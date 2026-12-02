@@ -20,3 +20,15 @@
 <button class="btn btn-primary mt-3" (click)="nuovoFatto()" [disabled]="loading()">
   Nuovo fatto
 </button>
+
+@if (cronologia().length > 0) {
+  <h2 class="h5 mt-4">Ultimi fatti</h2>
+  <ul class="list-group">
+    @for (f of cronologia(); track $index) {
+      <li class="list-group-item">{{ f.fact }}</li>
+    }
+  </ul>
+  <p class="text-body-secondary mt-2">
+    Lunghezza media dei fatti in cronologia: {{ lunghezzaMedia().toFixed(1) }} caratteri
+  </p>
+}

@@ -59,4 +59,25 @@ describe('Gatti', () => {
 
     expect(el.querySelector('.card-text')?.textContent).toContain('Due');
   });
+
+  it('tiene la cronologia degli ultimi cinque fatti e calcola la lunghezza media', async () => {
+    const fixture = TestBed.createComponent(Gatti);
+    const el = fixture.nativeElement as HTMLElement;
+    const comp = fixture.componentInstance;
+    expect(comp.lunghezzaMedia()).toBe(0);
+
+    httpMock.expectOne('https://catfact.ninja/fact').flush({ fact: 'f1', length: 10 });
+    for (let i = 2; i <= 6; i++) {
+      comp.nuovoFatto();
+      httpMock.expectOne('https://catfact.ninja/fact').flush({ fact: 'f' + i, length: i * 10 });
+    }
+    await fixture.whenStable();
+
+    // restano gli ultimi cinque (f6..f2), il più recente in cima
+    expect(comp.cronologia().map((f) => f.fact)).toEqual(['f6', 'f5', 'f4', 'f3', 'f2']);
+    const voci = el.querySelectorAll('.list-group-item');
+    expect(voci.length).toBe(5);
+    expect(voci[0].textContent).toContain('f6');
+    expect(comp.lunghezzaMedia()).toBe(40); // (60+50+40+30+20)/5
+  });
 });
