@@ -21,6 +21,6 @@ describe('App', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.navbar-brand')?.textContent).toContain('api-lab');
     const links = Array.from(compiled.querySelectorAll('.nav-link')).map((a) => a.textContent?.trim());
-    expect(links).toEqual(['Gatti', 'NASA']);
+    expect(links).toEqual(['Gatti', 'NASA', 'Citazioni']);
   });
 });

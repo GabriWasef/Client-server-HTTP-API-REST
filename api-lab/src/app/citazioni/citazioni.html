@@ -1,0 +1,22 @@
+<h1 class="mb-3">Citazioni</h1>
+
+@if (loading()) {
+  <div class="spinner-border text-primary" role="status"></div>
+}
+
+@if (errore(); as msg) {
+  <div class="alert alert-danger">{{ msg }}</div>
+}
+
+@if (citazione(); as c) {
+  <div class="card">
+    <div class="card-body">
+      <p class="card-text fs-5">&ldquo;{{ c.quote }}&rdquo;</p>
+      <p class="text-body-secondary mb-0"><em>{{ c.author }}</em></p>
+    </div>
+  </div>
+}
+
+<button class="btn btn-primary mt-3" (click)="nuovaCitazione()" [disabled]="loading()">
+  Nuova citazione
+</button>
