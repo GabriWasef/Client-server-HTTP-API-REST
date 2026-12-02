@@ -1,1 +1,22 @@
-<p>gatti works!</p>
+<h1 class="mb-3">Fatti sui gatti</h1>
+
+@if (loading()) {
+  <div class="spinner-border text-primary" role="status"></div>
+}
+
+@if (errore(); as msg) {
+  <div class="alert alert-danger">{{ msg }}</div>
+}
+
+@if (fatto(); as f) {
+  <div class="card">
+    <div class="card-body">
+      <p class="card-text fs-5">{{ f.fact }}</p>
+      <p class="text-body-secondary mb-0">Lunghezza: {{ f.length }} caratteri</p>
+    </div>
+  </div>
+}
+
+<button class="btn btn-primary mt-3" (click)="nuovoFatto()" [disabled]="loading()">
+  Nuovo fatto
+</button>
